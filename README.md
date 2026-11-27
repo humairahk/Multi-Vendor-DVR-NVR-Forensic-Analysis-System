@@ -1,2 +1,3 @@
 # Multi-Vendor-DVR-NVR-Forensic-Analysis-System
-The proposed solution is a unified, vendor-agnostic digital-forensics platform for acquiring, recovering, validating and analysing surveillance evidence from Digital Video Recorders (DVRs) and Network Video Recorders (NVRs)
+The proposed solution is a unified, vendor-agnostic digital-forensics platform for acquiring, recovering, validating and analysing surveillance evidence from Digital Video Recorders (DVRs) and Network Video Recorders (NVRs). It is designed for authorised forensic investigators, law-enforcement teams and incident-response personnel.
+The platform provides one workflow for device identification, evidence preservation, extraction, recovery, timeline analysis, integrity verification, event correlation and standardized reporting instead of requiring separate vendor-specific workflows.
