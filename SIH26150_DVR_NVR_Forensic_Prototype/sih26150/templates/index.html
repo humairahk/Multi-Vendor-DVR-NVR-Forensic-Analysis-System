@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><title>DVR/NVR Forensic Analyzer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0d1117;--p:#161b22;--b:#30363d;--t:#e6edf3;--m:#8b949e;--ac:#2f81f7;--g:#3fb950;--r:#f85149;--o:#d29922}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px system-ui,sans-serif}
+header{padding:12px 20px;border-bottom:1px solid var(--b);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+h1{font-size:17px;margin:0 auto 0 0}button{background:var(--ac);color:#fff;border:0;padding:7px 12px;border-radius:6px;cursor:pointer}
+button.s{background:#21262d;border:1px solid var(--b)}button.d{background:var(--r)}
+main{padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.c{background:var(--p);border:1px solid var(--b);border-radius:8px;padding:14px}.w{grid-column:1/-1}
+h2{font-size:13px;margin:0 0 10px;color:var(--m);text-transform:uppercase;letter-spacing:.05em}
+.k{display:flex;gap:10px;flex-wrap:wrap}.k div{flex:1;min-width:90px;background:var(--bg);padding:10px;border-radius:6px}.k b{font-size:22px;display:block}
+code{font-size:11px;word-break:break-all;color:var(--m)}.ok{color:var(--g)}.bad{color:var(--r)}.med{color:var(--o)}
+.row{display:flex;align-items:center;gap:8px;margin:4px 0}.row span:first-child{width:70px;color:var(--m)}
+.bar{position:relative;flex:1;height:16px;background:var(--bg);border-radius:3px}.bar i{position:absolute;height:100%;border-radius:2px;opacity:.9}
+.bar u{position:absolute;top:-2px;width:3px;height:20px;background:#fff;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:4px 6px;border-bottom:1px solid var(--b);text-align:left}
+input{background:var(--bg);color:var(--t);border:1px solid var(--b);border-radius:6px;padding:7px;flex:1}
+.path{padding:6px 0}.path b{color:var(--ac)}#led{max-height:200px;overflow:auto;font-size:11px}
+</style></head><body>
+<header><h1>🛡️ DVR/NVR Forensic Analyzer <small style="color:var(--m)">SIH26150 · NTRO</small></h1>
+<span id="st"></span><button onclick="demo()">Load demo evidence</button>
+<label class="s" style="background:#21262d;padding:7px 12px;border-radius:6px;cursor:pointer">Upload image/files<input type="file" hidden onchange="up(this)"></label></header>
+<main id="m"><div class="c w">Click <b>Load demo evidence</b> to run the full pipeline: Identify → Preserve → Hash → Parse → Recover → Normalize → Analyze → Correlate → Verify → Report.</div></main>
+<script>
+let C=null;const $=s=>document.querySelector(s),J=(u,o)=>fetch(u,o).then(r=>r.json());
+const col={ok:'#3fb950',recovered:'#2f81f7',partial:'#d29922',corrupt:'#f85149',unrecoverable:'#6e7681'};
+async function demo(){C=await J('/api/demo',{method:'POST'});draw()}
+async function up(i){const f=new FormData();f.append('file',i.files[0]);C=await J('/api/upload',{method:'POST',body:f});draw()}
+const t2m=t=>+t.slice(11,13)*60+ +t.slice(14,16)+ +t.slice(17,19)/60;
+async function draw(){const m=C.meta,r=m.recovery,cams=m.cameras.map(c=>c.id),L=await J('/api/ledger'),S=20*60,W=180;
+const pos=t=>((t2m(t)-S)/W*100)+'%',wd=(a,b)=>((t2m(b)-t2m(a))/W*100)+'%';
+$('#st').innerHTML=`<b class="ok">● Case ${C.id}</b>`;
+$('#m').innerHTML=`
+<div class="c"><h2>1 · Device identification</h2><b style="font-size:20px">${C.ident.vendor}</b> <span class="ok">${C.ident.confidence}% confidence</span>
+<p>Model ${m.device.model}<br>Serial ${m.device.serial} · FW ${m.device.firmware} · TZ ${m.device.timezone}</p><code>${C.file} · ${(C.size/1e6).toFixed(2)} MB · stored read-only</code></div>
+<div class="c"><h2>2 · Integrity (evidence hashing)</h2><code>MD5 ${C.hash0.md5}<br>SHA-256 ${C.hash0.sha256}</code>
+<p id="vr">Not yet re-verified.</p><button onclick="ver()">Verify integrity</button> <button class="s" onclick="tam()">Simulate tampering</button></div>
+<div class="c w"><h2>Overview</h2><div class="k"><div><b>${cams.length}</b>Cameras</div><div><b>${m.segments.length}</b>Segments</div><div><b>${r.recovered}</b>Recovered</div><div><b>${r.partial}</b>Partial</div><div><b>${r.corrupt+r.unrecoverable}</b>Corrupt/Lost</div><div><b>${m.events.length}</b>AI events</div></div></div>
+<div class="c w"><h2>3 · Normalized timeline (20:00–23:00) &nbsp; ${Object.entries(col).map(([k,v])=>`<span style="color:${v}">■ ${k}</span>`).join(' ')} &nbsp; ⚪ person/vehicle event</h2>
+${cams.map(c=>`<div class="row"><span>Cam ${c}</span><div class="bar">${m.segments.filter(s=>s.cam==c).map(s=>`<i title="${s.nstart.slice(11,19)}–${s.nend.slice(11,19)} ${s.status} ${s.res} ${s.codec}" style="left:${pos(s.nstart)};width:${wd(s.nstart,s.nend)};background:${col[s.status]}"></i>`).join('')}
+${m.events.filter(e=>e.cam==c&&e.type!='motion').map(e=>`<u title="${e.type} ${e.conf}% @${e.nt.slice(11,19)}" onclick="mark(${c},'${e.nt}','${e.type}')"></u>`.replace('<u ',`<u style="left:${pos(e.nt)}" `)).join('')}</div></div>`).join('')}
+<small style="color:var(--m)">Click a white marker to bookmark it as evidence. Camera clock skews are corrected.</small></div>
+<div class="c"><h2>4 · Suspicious activity</h2>${m.flags.map(f=>`<div class="${f.sev=='high'?'bad':'med'}">${f.sev=='high'?'🔴':'🟠'} ${f.msg}</div>`).join('')||'None'}</div>
+<div class="c"><h2>5 · Cross-camera movement paths</h2>${m.paths.map(p=>`<div class="path">${p.map(e=>`<b>Cam ${e.cam}</b> ${e.nt.slice(11,19)}`).join(' → ')}</div>`).join('')||'No paths'}</div>
+<div class="c"><h2>6 · Forensic Copilot</h2><div class="row"><input id="q" value="Show person on camera 1 between 9 PM and 11 PM"><button onclick="ask()">Ask</button></div><div id="ans"></div></div>
+<div class="c"><h2>7 · Bookmarks</h2><div id="nt">${C.notes.map(n=>`⭐ [${n.tag}] ${n.text}<br>`).join('')||'None yet'}</div></div>
+<div class="c w"><h2>8 · Chain of custody — hash-chained ledger <span class="${L.valid?'ok':'bad'}">${L.valid?'✔ chain valid':'✖ broken at block '+L.bad}</span></h2>
+<div id="led"><table>${L.chain.filter(b=>b.evidence_id==C.id).map(b=>`<tr><td>${b.idx}</td><td>${b.time.slice(11)}</td><td>${b.user}</td><td>${b.action}</td><td><code>${b.hash.slice(0,14)}…</code></td></tr>`).join('')}</table></div></div>
+<div class="c w"><h2>9 · Report</h2><button onclick="location='/api/report/${C.id}'">Generate PDF report</button> <button class="s" onclick="location='/api/export/${C.id}.json'">Export JSON</button></div>`}
+async function ver(){const v=await J('/api/verify/'+C.id,{method:'POST'});
+$('#vr').innerHTML=v.ok?'<b class="ok">✔ INTEGRITY VERIFIED — hash unchanged</b>':`<b class="bad">⚠ INTEGRITY CHECK FAILED</b><br><code>Original ${v.original.sha256}<br>Current ${v.current.sha256}</code>`}
+async function tam(){await J('/api/tamper/'+C.id,{method:'POST'});$('#vr').innerHTML='Evidence altered (demo). Now click Verify.'}
+async function ask(){const r=await J('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:C.id,q:$('#q').value})});
+$('#ans').innerHTML=`<p>${r.answer}</p>`+r.events.map(e=>`Cam ${e.cam} · ${e.type} · ${e.nt.slice(11,19)}<br>`).join('')}
+async function mark(c,t,ty){const text=prompt('Note for Cam '+c+' '+t.slice(11,19),ty+' detected');if(!text)return;
+C.notes=await J('/api/note/'+C.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cam:c,t,text,tag:'Important'})});
+$('#nt').innerHTML=C.notes.map(n=>`⭐ [${n.tag}] ${n.text}<br>`).join('')}
+</script></body></html>

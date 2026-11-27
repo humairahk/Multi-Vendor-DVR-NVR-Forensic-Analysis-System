@@ -1,0 +1,72 @@
+[
+ {
+  "idx": 0,
+  "time": "2026-09-30T19:11:09",
+  "user": "investigator01",
+  "evidence_id": "EV-A9C756BF",
+  "action": "Evidence acquired: NVR_disk_image_demo.img",
+  "evidence_sha256": "",
+  "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+  "hash": "92b941ffaf077b9e1223890e10b88622ecb016213700b457140ff1d5f8c78e0a"
+ },
+ {
+  "idx": 1,
+  "time": "2026-09-30T19:11:09",
+  "user": "investigator01",
+  "evidence_id": "EV-A9C756BF",
+  "action": "Original hashes computed (MD5+SHA-256)",
+  "evidence_sha256": "b6b87301742797b076d79de65ab735e775bbaffb9250ee7ea66b80cd8fe7f7f4",
+  "prev": "92b941ffaf077b9e1223890e10b88622ecb016213700b457140ff1d5f8c78e0a",
+  "hash": "4a06e6cf4f1979eb14414057a39570bf0a4a9c436f2a588d805cc77a49caede6"
+ },
+ {
+  "idx": 2,
+  "time": "2026-09-30T19:11:09",
+  "user": "investigator01",
+  "evidence_id": "EV-A9C756BF",
+  "action": "Evidence set read-only",
+  "evidence_sha256": "b6b87301742797b076d79de65ab735e775bbaffb9250ee7ea66b80cd8fe7f7f4",
+  "prev": "4a06e6cf4f1979eb14414057a39570bf0a4a9c436f2a588d805cc77a49caede6",
+  "hash": "e968b6885d80385ec30f4c163128faa980201837bd2c486f6c3dc8244f7b312c"
+ },
+ {
+  "idx": 3,
+  "time": "2026-09-30T19:11:09",
+  "user": "investigator01",
+  "evidence_id": "EV-A9C756BF",
+  "action": "Device identified: Hikvision (91%)",
+  "evidence_sha256": "b6b87301742797b076d79de65ab735e775bbaffb9250ee7ea66b80cd8fe7f7f4",
+  "prev": "e968b6885d80385ec30f4c163128faa980201837bd2c486f6c3dc8244f7b312c",
+  "hash": "22decae99464308da13a51a8ede2b62ed340e09afb0e352c0f71d8a8b24a1bd4"
+ },
+ {
+  "idx": 4,
+  "time": "2026-09-30T19:11:09",
+  "user": "investigator01",
+  "evidence_id": "EV-A9C756BF",
+  "action": "Metadata parsed, timestamps normalized, recovery status classified",
+  "evidence_sha256": "b6b87301742797b076d79de65ab735e775bbaffb9250ee7ea66b80cd8fe7f7f4",
+  "prev": "22decae99464308da13a51a8ede2b62ed340e09afb0e352c0f71d8a8b24a1bd4",
+  "hash": "278d1fb6602194feded193a72f134a6cb2724a123f4e3d7d2b4ccedebce69551"
+ },
+ {
+  "idx": 5,
+  "time": "2026-09-30T19:16:15",
+  "user": "investigator01",
+  "evidence_id": "EV-A9C756BF",
+  "action": "Forensic report generated",
+  "evidence_sha256": "",
+  "prev": "278d1fb6602194feded193a72f134a6cb2724a123f4e3d7d2b4ccedebce69551",
+  "hash": "dec8cbf29942be36a833593815234346f291a59e565c0c4c5319228de06e0deb"
+ },
+ {
+  "idx": 6,
+  "time": "2026-09-30T19:29:28",
+  "user": "investigator01",
+  "evidence_id": "EV-A9C756BF",
+  "action": "Copilot query: Show person on camera 1 between 9 PM and 11 PM",
+  "evidence_sha256": "",
+  "prev": "dec8cbf29942be36a833593815234346f291a59e565c0c4c5319228de06e0deb",
+  "hash": "1a96f07fe3c4056c1b91ce414ab2e05f3ab19881c80572a4b2fc2335936ca916"
+ }
+]
